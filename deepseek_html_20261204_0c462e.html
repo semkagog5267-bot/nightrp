@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Night RP — Играй в роли</title>
+<style>
+  :root {
+    --bg: #08060a; --bg-alt: #0f0a14; --card: #16101d;
+    --pink: #ff2d95; --pink-dim: #d11f78; --violet: #a855f7; --danger: #ff4d6d;
+    --text: #f2ecf5; --muted: #9a8fa8;
+    --border: rgba(255,255,255,0.07); --border-strong: rgba(255,45,149,0.4);
+    --radius: 18px; --shadow: 0 20px 50px rgba(0,0,0,0.6);
+    --glow-pink: 0 0 32px rgba(255,45,149,0.28);
+    --font: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    --mono: 'Consolas', 'SF Mono', monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  body {
+    font-family: var(--font); background: var(--bg); color: var(--text);
+    line-height: 1.65; overflow-x: hidden; min-height: 100vh;
+    display: flex; flex-direction: column;
+    background-image:
+      linear-gradient(rgba(255,45,149,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,45,149,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  main { flex: 1 0 auto; }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+  section { padding: 100px 20px; scroll-margin-top: 84px; }
+  .container { max-width: 1180px; margin: 0 auto; }
+  .section-title { font-size: clamp(28px, 4.4vw, 46px); font-weight: 900; letter-spacing: -0.5px; text-align: center; margin-bottom: 14px; }
+  .section-sub { text-align: center; color: var(--muted); max-width: 620px; margin: 0 auto 52px; font-size: 16px; }
+  .accent { color: var(--pink); }
+  .primary { color: var(--violet); }
+
+  .btn {
+    display: inline-block; padding: 15px 36px; border-radius: 14px;
+    font-weight: 800; letter-spacing: 0.5px; font-size: 15px; cursor: pointer;
+    border: none; transition: transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+    font-family: inherit; text-align: center;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--pink), var(--pink-dim)); color: #fff; box-shadow: 0 12px 30px rgba(255,45,149,0.32); }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 18px 44px rgba(255,45,149,0.55); }
+  .btn-outline { background: transparent; color: var(--pink); border: 2px solid var(--pink); }
+  .btn-outline:hover { background: rgba(255,45,149,0.1); transform: translateY(-3px); box-shadow: var(--glow-pink); }
+  .btn-sm { padding: 8px 14px; font-size: 12px; border-radius: 9px; }
+  .btn-danger { background: linear-gradient(135deg, var(--danger), #b3244a); color: #fff; }
+  .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(255,77,109,0.45); }
+  .btn-violet { background: linear-gradient(135deg, var(--violet), #6d28d9); color: #fff; }
+  .btn-violet:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(168,85,247,0.45); }
+  .btn-warn { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; }
+  .btn-warn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(245,158,11,0.45); }
+  .btn-green { background: linear-gradient(135deg, #22c55e, #15803d); color: #fff; }
+  .btn-green:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(34,197,94,0.45); }
+
+  header { position: sticky; top: 0; z-index: 100; backdrop-filter: blur(14px); background: rgba(8,6,10,0.72); border-bottom: 1px solid var(--border); transition: background .3s ease, box-shadow .3s ease; }
+  header.scrolled { background: rgba(8,6,10,0.96); box-shadow: 0 10px 30px rgba(0,0,0,0.7); }
+  .nav-wrap { max-width: 1180px; margin: 0 auto; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .logo { font-size: 22px; font-weight: 900; letter-spacing: 2px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .logo span { color: var(--pink); }
+  .logo .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 14px var(--pink); }
+
+  nav { pointer-events: auto; }
+  nav ul { display: flex; gap: 26px; list-style: none; }
+  nav a { font-size: 15px; color: var(--muted); transition: color .2s; position: relative; pointer-events: auto; cursor: pointer; display: inline-block; padding: 6px 0; font-weight: 600; }
+  nav a:hover { color: var(--text); }
+  nav a::after { content: ''; position: absolute; left: 0; bottom: -2px; width: 0; height: 2px; background: linear-gradient(90deg, var(--pink), var(--violet)); transition: width .25s ease; border-radius: 2px; }
+  nav a:hover::after { width: 100%; }
+
+  .auth-buttons { display: flex; gap: 10px; align-items: center; flex-shrink: 0; }
+  .burger { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 6px; pointer-events: auto; }
+  .burger span { width: 26px; height: 3px; background: var(--text); border-radius: 3px; transition: .3s; }
+  .burger.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .burger.open span:nth-child(2) { opacity: 0; }
+  .burger.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+  .hero { min-height: 94vh; display: flex; align-items: center; justify-content: center; text-align: center; position: relative; overflow: hidden; padding: 130px 20px; }
+  .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, rgba(255,45,149,0.22), transparent 55%), radial-gradient(circle at 85% 85%, rgba(168,85,247,0.22), transparent 50%); pointer-events: none; }
+  .hero::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,45,149,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,45,149,0.07) 1px, transparent 1px); background-size: 48px 48px; -webkit-mask-image: radial-gradient(circle at 50% 40%, black, transparent 75%); mask-image: radial-gradient(circle at 50% 40%, black, transparent 75%); pointer-events: none; }
+  .hero-inner { position: relative; z-index: 1; max-width: 900px; }
+  .hero h1 { font-size: clamp(40px, 8.5vw, 88px); font-weight: 900; line-height: 1.02; letter-spacing: -1.5px; text-transform: uppercase; margin-bottom: 22px; color: #fff; }
+  .hero h1 .g { color: var(--pink); text-shadow: 0 0 44px rgba(255,45,149,0.55); }
+  .hero p { font-size: clamp(16px, 2.2vw, 20px); color: var(--muted); max-width: 600px; margin: 0 auto 36px; }
+  .hero-cta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .hero-badge { display: inline-block; margin-bottom: 24px; padding: 8px 18px; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 12px; letter-spacing: 3px; color: var(--pink); background: rgba(255,45,149,0.07); font-family: var(--mono); }
+
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .feature { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px 28px; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+  .feature:hover { transform: translateY(-6px); box-shadow: var(--glow-pink); border-color: var(--border-strong); }
+  .feature-icon { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; font-size: 26px; background: rgba(255,45,149,0.09); border: 1px solid rgba(255,45,149,0.28); margin-bottom: 20px; }
+  .feature h3 { font-size: 19px; margin-bottom: 10px; }
+  .feature p { color: var(--muted); font-size: 15px; }
+
+  .jobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+  .job-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+  .job-card:hover { transform: translateY(-8px); border-color: var(--border-strong); box-shadow: var(--glow-pink); }
+  .job-head { padding: 28px 26px; background: linear-gradient(135deg, rgba(255,45,149,0.16), rgba(168,85,247,0.16)); border-bottom: 1px solid var(--border); }
+  .job-head h3 { font-size: 21px; margin-bottom: 6px; }
+  .job-head span { font-size: 12px; color: var(--pink); letter-spacing: 2px; font-family: var(--mono); }
+  .job-body { padding: 24px 26px; }
+  .job-body p { color: var(--muted); font-size: 15px; }
+
+  .reviews-wrap { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px; align-items: start; }
+  .review-form { background: linear-gradient(160deg, var(--card), var(--bg-alt)); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; box-shadow: var(--shadow); }
+  .review-form h3 { font-size: 22px; margin-bottom: 18px; }
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 12px; letter-spacing: 2px; color: var(--muted); margin-bottom: 8px; font-family: var(--mono); }
+  .field input, .field textarea { width: 100%; padding: 14px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-family: inherit; font-size: 15px; transition: border-color .2s, box-shadow .2s; }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--pink); box-shadow: 0 0 0 3px rgba(255,45,149,0.16); }
+  .field textarea { resize: vertical; min-height: 110px; }
+  .field.invalid input, .field.invalid textarea { border-color: var(--danger); }
+  .error-msg { color: var(--danger); font-size: 13px; margin-top: 6px; display: none; }
+  .field.invalid .error-msg { display: block; }
+  .form-success { display: none; margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: rgba(255,45,149,0.1); border: 1px solid rgba(255,45,149,0.45); color: var(--pink); font-size: 14px; }
+  .form-success.show { display: block; }
+
+  .reviews-list { display: flex; flex-direction: column; gap: 16px; }
+  .review-card { background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--pink); border-radius: 14px; padding: 20px 22px; transition: transform .2s, border-color .2s; }
+  .review-card:hover { transform: translateX(4px); border-color: var(--border-strong); }
+  .review-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 12px; }
+  .review-author { font-weight: 800; color: var(--pink); font-size: 15px; }
+  .review-date { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  .review-text { color: var(--text); font-size: 15px; white-space: pre-wrap; word-break: break-word; }
+  .review-empty { color: var(--muted); text-align: center; padding: 40px 20px; border: 1px dashed var(--border); border-radius: 14px; }
+
+  .modal-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.75); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: linear-gradient(160deg, var(--card), var(--bg-alt)); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 36px; width: 100%; max-width: 460px; box-shadow: var(--shadow), var(--glow-pink); position: relative; max-height: 90vh; overflow-y: auto; }
+  .modal.modal-wide { max-width: 720px; }
+  .modal h3 { font-size: 24px; margin-bottom: 6px; }
+  .modal .modal-sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+  .modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; color: var(--muted); font-size: 24px; cursor: pointer; line-height: 1; transition: color .2s; }
+  .modal-close:hover { color: var(--pink); }
+  .modal .btn { width: 100%; margin-top: 6px; }
+  .modal-switch { text-align: center; margin-top: 16px; font-size: 14px; color: var(--muted); }
+  .modal-switch a { color: var(--pink); cursor: pointer; text-decoration: underline; }
+  .modal-error { display: none; margin-bottom: 16px; padding: 12px 16px; border-radius: 12px; background: rgba(255,77,109,0.1); border: 1px solid rgba(255,77,109,0.4); color: var(--danger); font-size: 14px; }
+  .modal-error.show { display: block; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .modal-actions .btn { width: auto; flex: 1; margin-top: 0; }
+  .modal select {
+    width: 100%; padding: 14px 16px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 12px; color: var(--text); font-family: inherit; font-size: 15px;
+    cursor: pointer; outline: none;
+  }
+  .modal select:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(255,45,149,0.16); }
+  .modal textarea.import-area {
+    width: 100%; padding: 14px 16px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 12px; color: var(--text); font-family: var(--mono); font-size: 12px;
+    min-height: 220px; resize: vertical; outline: none;
+  }
+  .modal textarea.import-area:focus { border-color: var(--pink); }
+
+  .admin-section { display: none; }
+  .admin-section.show { display: block; }
+  .admin-tabs { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; flex-wrap: wrap; }
+  .admin-tab { padding: 10px 22px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 700; transition: all .2s; }
+  .admin-tab.active { background: rgba(255,45,149,0.15); border-color: var(--pink); color: var(--pink); }
+  .admin-panel { display: none; }
+  .admin-panel.active { display: block; }
+  .admin-tools { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
+  .admin-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+  .admin-table th, .admin-table td { padding: 14px 16px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .admin-table th { background: var(--bg-alt); color: var(--muted); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; font-family: var(--mono); }
+  .admin-table tr:last-child td { border-bottom: none; }
+  .admin-table td { color: var(--text); }
+  .admin-empty { color: var(--muted); text-align: center; padding: 30px; }
+  .admin-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .admin-hint { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 20px; font-family: var(--mono); }
+  .storage-info { text-align: center; color: var(--muted); font-size: 12px; margin-top: 14px; font-family: var(--mono); }
+
+  .rank-badge { display: inline-block; font-size: 10px; padding: 3px 9px; border-radius: 6px; font-weight: 800; letter-spacing: 1px; margin-left: 6px; white-space: nowrap; }
+  .rank-3 { background: rgba(255,45,149,0.25); color: #ff6fb5; border: 1px solid rgba(255,45,149,0.5); }
+  .rank-2 { background: rgba(168,85,247,0.2); color: #c084fc; border: 1px solid rgba(168,85,247,0.45); }
+  .rank-1 { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.45); }
+  .badge-you { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,0.1); color: var(--text); font-weight: 800; letter-spacing: 1px; margin-left: 6px; }
+  .badge-owner { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 6px; background: rgba(255,45,149,0.4); color: #fff; font-weight: 800; letter-spacing: 1px; margin-left: 6px; border: 1px solid #fff3; }
+
+  footer { border-top: 1px solid var(--border); padding: 44px 20px; background: var(--bg-alt); flex-shrink: 0; }
+  .footer-wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; }
+  .footer-wrap p { color: var(--muted); font-size: 14px; }
+  .socials { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .socials a { height: 44px; min-width: 44px; padding: 0 12px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--card); border: 1px solid var(--border); transition: transform .2s, border-color .2s, color .2s, background .2s; font-size: 16px; position: relative; z-index: 5; pointer-events: auto; cursor: pointer; color: var(--text); }
+  .socials a:hover { transform: translateY(-4px); border-color: var(--pink); color: var(--pink); box-shadow: var(--glow-pink); }
+  .socials .social-btn { width: auto; padding: 0 20px; font-size: 14px; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--pink), var(--pink-dim)); border-color: transparent; box-shadow: 0 10px 24px rgba(255,45,149,0.3); }
+  .socials .social-btn:hover { color: #fff; transform: translateY(-4px); box-shadow: 0 16px 34px rgba(255,45,149,0.5); }
+  .discord-fallback { max-width: 1180px; margin: 20px auto 0; text-align: center; font-size: 13px; color: var(--muted); position: relative; z-index: 5; font-family: var(--mono); }
+  .discord-fallback a { color: var(--pink); text-decoration: underline; pointer-events: auto; cursor: pointer; }
+  .discord-fallback a:hover { color: var(--violet); }
+
+  .reveal { opacity: 0; transform: translateY(36px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) { .reviews-wrap { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) {
+    .burger { display: flex; }
+    nav { position: absolute; top: 100%; left: 0; right: 0; background: rgba(8,6,10,0.98); border-bottom: 1px solid var(--border); max-height: 0; overflow: hidden; transition: max-height .35s ease; pointer-events: auto; }
+    nav.open { max-height: 460px; }
+    nav ul { flex-direction: column; gap: 0; padding: 10px 20px; }
+    nav li { border-bottom: 1px solid var(--border); }
+    nav a { display: block; padding: 16px 0; }
+    .auth-buttons { display: none !important; }
+    section { padding: 72px 18px; }
+    .review-form { padding: 24px; }
+    .hero-cta { flex-direction: column; }
+    .hero-cta .btn { width: 100%; }
+    .footer-wrap { flex-direction: column; text-align: center; }
+    .admin-table th, .admin-table td { padding: 10px 6px; font-size: 11px; }
+    .admin-table { display: block; overflow-x: auto; white-space: nowrap; }
+  }
+</style>
+</head>
+<body>
+
+<header id="header">
+  <div class="nav-wrap">
+    <div class="logo"><span class="dot"></span>Night<span>RP</span></div>
+    <nav id="nav">
+      <ul>
+        <li><a href="#home">Главная</a></li>
+        <li><a href="#server">Сервер</a></li>
+        <li><a href="#jobs">Профессии</a></li>
+        <li><a href="#reviews">Отзывы</a></li>
+        <li><a href="#admin" id="adminNavLink" style="display:none;">Админ-панель</a></li>
+      </ul>
+    </nav>
+    <div class="auth-buttons" id="authButtons">
+      <button class="btn btn-outline btn-sm" id="loginBtn" type="button">Войти</button>
+      <button class="btn btn-primary btn-sm" id="registerBtn" type="button">Регистрация</button>
+    </div>
+    <div class="auth-buttons" id="userButtons" style="display:none;">
+      <span id="userName" style="color:var(--pink);font-weight:700;font-size:14px;"></span>
+      <button class="btn btn-outline btn-sm" id="logoutBtn" type="button">Выйти</button>
+    </div>
+    <button class="burger" id="burger" aria-label="Меню" type="button">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div class="hero-inner">
+      <div class="hero-badge">ОНЛАЙН-РОЛЕВАЯ ИГРА</div>
+      <h1>Добро пожаловать<br>в <span class="g">Night RP</span></h1>
+      <p>Строй карьеру, зарабатывай, покупай недвижимость и вливайся в жизнь города. Твоя история начинается здесь.</p>
+      <div class="hero-cta">
+        <a href="https://discord.gg/uuT24jEfPf" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Начать играть</a>
+        <a href="#reviews" class="btn btn-outline">Читать отзывы</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="server">
+    <div class="container">
+      <h2 class="section-title reveal">Наш <span class="accent">сервер</span></h2>
+      <p class="section-sub reveal">Стабильный онлайн, честная экономика и активная администрация 24/7.</p>
+      <div class="features">
+        <div class="feature reveal"><div class="feature-icon">🎭</div><h3>Глубокий отыгрыш</h3><p>Правила RP, живые персонажи и сотни сценариев для настоящей ролевой игры.</p></div>
+        <div class="feature reveal"><div class="feature-icon">💰</div><h3>Честная экономика</h3><p>Баланс без доната, который ломает игру. Зарабатывай трудом и сделками.</p></div>
+        <div class="feature reveal"><div class="feature-icon">🛡️</div><h3>Античит и модерация</h3><p>Современная защита и быстрая реакция администрации на нарушения.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="jobs">
+    <div class="container">
+      <h2 class="section-title reveal">Выбери <span class="primary">профессию</span></h2>
+      <p class="section-sub reveal">От курьера до владельца бизнеса — путь зависит только от тебя.</p>
+      <div class="jobs">
+        <div class="job-card reveal"><div class="job-head"><h3>Полицейский</h3><span>СИЛОВЫЕ СТРУКТУРЫ</span></div><div class="job-body"><p>Следи за порядком, проводи рейды и раскрывай дела вместе с отделом.</p></div></div>
+        <div class="job-card reveal"><div class="job-head"><h3>Врач</h3><span>МЕДИЦИНА</span></div><div class="job-body"><p>Спасай жизни, работай в больнице и выезжай на вызовы скорой помощи.</p></div></div>
+        <div class="job-card reveal"><div class="job-head"><h3>Бандит</h3><span>КРИМИНАЛ</span></div><div class="job-body"><p>Собирай банду, грабь банки и магазины, уходи от погони и делись добычей с подельниками.</p></div></div>
+        <div class="job-card reveal"><div class="job-head"><h3>Бизнесмен</h3><span>ЭКОНОМИКА</span></div><div class="job-body"><p>Покупай магазины, нанимай сотрудников и развивай империю.</p></div></div>
+        <div class="job-card reveal"><div class="job-head"><h3>Дальнобойщик</h3><span>ЛОГИСТИКА</span></div><div class="job-body"><p>Вози грузы между городами, следи за фурой и зарабатывай на дальних рейсах. Опасные трассы и крупные заказы.</p></div></div>
+        <div class="job-card reveal"><div class="job-head"><h3>Водитель автобуса</h3><span>ТРАНСПОРТ</span></div><div class="job-body"><p>Вози пассажиров по маршрутам, соблюдай расписание и зарабатывай на перевозках. Спокойная работа для тех, кто любит дорогу.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews">
+    <div class="container">
+      <h2 class="section-title reveal">Отзывы <span class="accent">игроков</span></h2>
+      <p class="section-sub reveal">Поделись впечатлением о сервере. Лучшие отзывы попадают на главную.</p>
+      <div class="reviews-wrap">
+        <form class="review-form reveal" id="reviewForm">
+          <h3>Оставить отзыв</h3>
+          <div class="field" id="rf-name">
+            <label for="reviewName">ВАШЕ ИМЯ</label>
+            <input type="text" id="reviewName" placeholder="Как к вам обращаться?" required>
+            <div class="error-msg">Введите имя (минимум 2 символа)</div>
+          </div>
+          <div class="field" id="rf-text">
+            <label for="reviewText">ОТЗЫВ</label>
+            <textarea id="reviewText" placeholder="Расскажите, как вам сервер..." required></textarea>
+            <div class="error-msg">Отзыв должен быть от 10 символов</div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="reviewSubmitBtn" style="width:100%">Отправить отзыв</button>
+          <div class="form-success" id="reviewSuccess">✅ Спасибо! Ваш отзыв опубликован.</div>
+        </form>
+        <div class="reveal">
+          <div class="reviews-list" id="reviewsList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="admin" class="admin-section">
+    <div class="container">
+      <h2 class="section-title">Админ-<span class="accent">панель</span></h2>
+      <p class="section-sub">Управление пользователями и отзывами. Доступ по рангам.</p>
+      <div class="admin-hint" id="adminHint"></div>
+
+      <div class="admin-tools">
+        <button class="btn btn-green btn-sm" id="exportBtn" type="button">⬇ Скачать базу (JSON)</button>
+        <button class="btn btn-violet btn-sm" id="importBtn" type="button">⬆ Загрузить базу</button>
+      </div>
+      <div class="storage-info" id="storageInfo"></div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="users" type="button">Пользователи</button>
+        <button class="admin-tab" data-tab="reviews" type="button">Отзывы</button>
+      </div>
+      <div class="admin-panel active" id="panel-users">
+        <table class="admin-table">
+          <thead><tr><th>ID</th><th>Логин</th><th>Email</th><th>Дата</th><th>Действия</th></tr></thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+      <div class="admin-panel" id="panel-reviews">
+        <table class="admin-table">
+          <thead><tr><th>Автор</th><th>Отзыв</th><th>Дата</th><th>Действие</th></tr></thead>
+          <tbody id="reviewsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-wrap">
+    <p>© 2026 Night RP. Фанатский проект, не связан с Rockstar Games.</p>
+    <div class="socials">
+      <a href="https://discord.gg/uuT24jEfPf" target="_blank" rel="noopener noreferrer" class="social-btn" title="Присоединиться к Discord-серверу">💬 Discord</a>
+      <a href="#" aria-label="Telegram">✈️</a>
+      <a href="#" aria-label="YouTube">▶️</a>
+      <a href="#" aria-label="VK">🔵</a>
+    </div>
+  </div>
+  <div class="discord-fallback">
+    Discord: <a href="https://discord.gg/uuT24jEfPf" target="_blank" rel="noopener noreferrer">https://discord.gg/uuT24jEfPf</a>
+  </div>
+</footer>
+
+<!-- Вход -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" data-close="loginModal" type="button">×</button>
+    <h3>Вход</h3>
+    <p class="modal-sub">Войдите в аккаунт Night RP</p>
+    <div class="modal-error" id="loginError"></div>
+    <form id="loginForm">
+      <div class="field"><label for="loginUser">ЛОГИН</label><input type="text" id="loginUser" placeholder="Ваш логин" required></div>
+      <div class="field"><label for="loginPass">ПАРОЛЬ</label><input type="password" id="loginPass" placeholder="Ваш пароль" required></div>
+      <button type="submit" class="btn btn-primary" id="loginSubmitBtn">Войти</button>
+    </form>
+    <div class="modal-switch">Нет аккаунта? <a data-switch="register">Зарегистрироваться</a></div>
+  </div>
+</div>
+
+<!-- Регистрация -->
+<div class="modal-overlay" id="registerModal">
+  <div class="modal">
+    <button class="modal-close" data-close="registerModal" type="button">×</button>
+    <h3>Регистрация</h3>
+    <p class="modal-sub">Создайте аккаунт Night RP</p>
+    <div class="modal-error" id="registerError"></div>
+    <form id="registerForm">
+      <div class="field"><label for="regUser">ЛОГИН</label><input type="text" id="regUser" placeholder="Минимум 3 символа" required></div>
+      <div class="field"><label for="regEmail">EMAIL</label><input type="email" id="regEmail" placeholder="you@example.com" required></div>
+      <div class="field"><label for="regPass">ПАРОЛЬ</label><input type="password" id="regPass" placeholder="Минимум 4 символа" required></div>
+      <div class="field"><label for="regPass2">ПОВТОР ПАРОЛЯ</label><input type="password" id="regPass2" placeholder="Повторите пароль" required></div>
+      <button type="submit" class="btn btn-primary" id="registerSubmitBtn">Зарегистрироваться</button>
+    </form>
+    <div class="modal-switch">Уже есть аккаунт? <a data-switch="login">Войти</a></div>
+  </div>
+</div>
+
+<!-- Подтверждение -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal">
+    <h3 id="confirmTitle">Подтверждение</h3>
+    <p class="modal-sub" id="confirmText">Вы уверены?</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="confirmCancel" type="button">Отмена</button>
+      <button class="btn btn-danger" id="confirmOk" type="button">Подтвердить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Назначение ранга -->
+<div class="modal-overlay" id="rankModal">
+  <div class="modal">
+    <button class="modal-close" data-close="rankModal" type="button">×</button>
+    <h3>Назначить ранг</h3>
+    <p class="modal-sub" id="rankModalSub">Выберите ранг для пользователя</p>
+    <div class="field">
+      <label for="rankSelect">РАНГ</label>
+      <select id="rankSelect"></select>
+    </div>
+    <button class="btn btn-primary" id="rankConfirmBtn" type="button">Назначить</button>
+  </div>
+</div>
+
+<!-- Импорт базы -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal modal-wide">
+    <button class="modal-close" data-close="importModal" type="button">×</button>
+    <h3>Загрузить базу</h3>
+    <p class="modal-sub">Вставь JSON, ранее сохранённый кнопкой «Скачать базу». Текущие пользователи и отзывы будут заменены.</p>
+    <div class="modal-error" id="importError"></div>
+    <div class="field">
+      <label for="importArea">JSON</label>
+      <textarea class="import-area" id="importArea" placeholder='{"users":[...],"reviews":[...]}'></textarea>
+    </div>
+    <button class="btn btn-primary" id="importConfirmBtn" type="button">Загрузить</button>
+  </div>
+</div>
+
+<!-- Экспорт базы (фолбэк) -->
+<div class="modal-overlay" id="exportModal">
+  <div class="modal modal-wide">
+    <button class="modal-close" data-close="exportModal" type="button">×</button>
+    <h3>Экспорт базы</h3>
+    <p class="modal-sub" id="exportSub">Скопируй JSON и сохрани в файл.</p>
+    <div class="field">
+      <label for="exportArea">JSON</label>
+      <textarea class="import-area" id="exportArea" readonly></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="exportCopyBtn" type="button">📋 Скопировать</button>
+      <button class="btn btn-primary" id="exportDownloadAgainBtn" type="button">⬇ Скачать ещё раз</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== СКРИПТ ===================== -->
+<script>
+(function () {
+  'use strict';
+  console.log('[NightRP] script start');
+
+  var LS_USERS = 'nightrp_users_v2';
+  var LS_REVIEWS = 'nightrp_reviews_v2';
+  var LS_SESSION = 'nightrp_session';
+  var OLD_KEYS = {
+    users: ['nightrp_users', 'users', 'nightrp_accounts'],
+    reviews: ['nightrp_reviews', 'reviews']
+  };
+  var IDB_NAME = 'nightrp_db';
+  var IDB_STORE = 'kv';
+
+  var mem = {};
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }
+  function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } }
+
+  var idb = null;
+  function openIDB() {
+    return new Promise(function (resolve) {
+      try {
+        if (!window.indexedDB) return resolve(null);
+        var req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = function (e) {
+          var db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = function (e) { idb = e.target.result; resolve(idb); };
+        req.onerror = function () { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+  }
+  function idbGet(key) {
+    return new Promise(function (resolve) {
+      if (!idb) return resolve(null);
+      try {
+        var tx = idb.transaction(IDB_STORE, 'readonly');
+        var req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+  }
+  function idbSet(key, val) {
+    return new Promise(function (resolve) {
+      if (!idb) return resolve(false);
+      try {
+        var tx = idb.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(val, key);
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { resolve(false); };
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  function migrateOldKeys() {
+    try {
+      if (!lsGet(LS_USERS)) {
+        for (var i = 0; i < OLD_KEYS.users.length; i++) {
+          var v = lsGet(OLD_KEYS.users[i]);
+          if (v) { lsSet(LS_USERS, v); console.log('[NightRP] migrated users from', OLD_KEYS.users[i]); break; }
+        }
+      }
+      if (!lsGet(LS_REVIEWS)) {
+        for (var j = 0; j < OLD_KEYS.reviews.length; j++) {
+          var rv = lsGet(OLD_KEYS.reviews[j]);
+          if (rv) { lsSet(LS_REVIEWS, rv); console.log('[NightRP] migrated reviews from', OLD_KEYS.reviews[j]); break; }
+        }
+      }
+    } catch (e) { console.error('[NightRP] migrate', e); }
+  }
+  migrateOldKeys();
+
+  var ADMIN_LOGIN = 'admin', ADMIN_PASS = 'admin123';
+  var RANK = { NONE: 0, ADMIN: 1, SENIOR: 2, CHIEF: 3 };
+  var RANK_NAMES = { 0: 'Игрок', 1: 'Администратор', 2: 'Старший администратор', 3: 'Главный администратор' };
+
+  function getUsers() { try { return JSON.parse(lsGet(LS_USERS)) || []; } catch (e) { return []; } }
+  function saveUsers(u) {
+    var json = JSON.stringify(u);
+    lsSet(LS_USERS, json);
+    idbSet('users', json);
+  }
+  function getReviews() { try { return JSON.parse(lsGet(LS_REVIEWS)) || []; } catch (e) { return []; } }
+  function saveReviews(r) {
+    var json = JSON.stringify(r);
+    lsSet(LS_REVIEWS, json);
+    idbSet('reviews', json);
+  }
+  function getSession() { try { return JSON.parse(lsGet(LS_SESSION)); } catch (e) { return null; } }
+  function setSession(s) { lsSet(LS_SESSION, JSON.stringify(s)); }
+  function clearSession() { lsRemove(LS_SESSION); }
+
+  function hydrateFromIDB(callback) {
+    Promise.all([idbGet('users'), idbGet('reviews')]).then(function (res) {
+      var changed = false;
+      if (!lsGet(LS_USERS) && res[0]) { lsSet(LS_USERS, res[0]); changed = true; console.log('[NightRP] hydrated users from IDB'); }
+      if (!lsGet(LS_REVIEWS) && res[1]) { lsSet(LS_REVIEWS, res[1]); changed = true; console.log('[NightRP] hydrated reviews from IDB'); }
+      if (callback) callback(changed);
+    }).catch(function () { if (callback) callback(false); });
+  }
+
+  function ensureAdmin() {
+    try {
+      var users = getUsers(), found = false;
+      for (var i = 0; i < users.length; i++) {
+        if (users[i].login === ADMIN_LOGIN) {
+          users[i].isAdmin = true;
+          users[i].rank = RANK.CHIEF;
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        users.push({
+          id: Date.now(),
+          login: ADMIN_LOGIN,
+          email: 'admin@nightrp.local',
+          pass: ADMIN_PASS,
+          isAdmin: true,
+          rank: RANK.CHIEF,
+          date: new Date().toISOString()
+        });
+      }
+      saveUsers(users);
+    } catch (e) { console.error('[NightRP] ensureAdmin', e); }
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function showErr(el, msg) { if (!el) return; el.textContent = msg; el.classList.add('show'); }
+  function hideErr(el) { if (el) el.classList.remove('show'); }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function formatDate(iso) { try { return new Date(iso).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+
+  function getCurrentUser() {
+    var s = getSession();
+    if (!s) return null;
+    var users = getUsers();
+    for (var i = 0; i < users.length; i++) if (users[i].login === s.login) return users[i];
+    return null;
+  }
+  function getCurrentRank() {
+    var u = getCurrentUser();
+    if (!u) return RANK.NONE;
+    if (u.login === ADMIN_LOGIN) return RANK.CHIEF;
+    return typeof u.rank === 'number' ? u.rank : (u.isAdmin ? RANK.ADMIN : RANK.NONE);
+  }
+
+  function canAssign(myRank, targetRank) {
+    if (myRank === RANK.CHIEF) return targetRank === RANK.ADMIN || targetRank === RANK.SENIOR || targetRank === RANK.CHIEF;
+    if (myRank === RANK.SENIOR) return targetRank === RANK.ADMIN;
+    return false;
+  }
+  function canRevoke(myRank, targetRank) {
+    if (myRank === RANK.CHIEF) return targetRank !== RANK.NONE;
+    if (myRank === RANK.SENIOR) return targetRank === RANK.ADMIN;
+    return false;
+  }
+  function canDeleteUser(myRank) { return myRank === RANK.CHIEF; }
+  function canDeleteReview(myRank) { return myRank >= RANK.ADMIN; }
+
+  var pendingConfirm = null;
+  function askConfirm(title, text, onOk) {
+    var modal = $('confirmModal');
+    if (!modal) { onOk(); return; }
+    $('confirmTitle').textContent = title;
+    $('confirmText').textContent = text;
+    pendingConfirm = onOk;
+    modal.classList.add('show');
+  }
+  var confirmOk = $('confirmOk'), confirmCancel = $('confirmCancel'), confirmModal = $('confirmModal');
+  if (confirmOk) confirmOk.addEventListener('click', function () {
+    var fn = pendingConfirm; pendingConfirm = null;
+    if (confirmModal) confirmModal.classList.remove('show');
+    if (typeof fn === 'function') fn();
+  });
+  if (confirmCancel) confirmCancel.addEventListener('click', function () {
+    pendingConfirm = null;
+    if (confirmModal) confirmModal.classList.remove('show');
+  });
+  if (confirmModal) confirmModal.addEventListener('click', function (e) {
+    if (e.target === confirmModal) { pendingConfirm = null; confirmModal.classList.remove('show'); }
+  });
+
+  function openModal(id) { var m = $(id); if (m) m.classList.add('show'); }
+  function closeModal(id) { var m = $(id); if (m) m.classList.remove('show'); }
+
+  var closeBtns = document.querySelectorAll('[data-close]');
+  for (var i = 0; i < closeBtns.length; i++) (function (b) { b.addEventListener('click', function () { closeModal(b.getAttribute('data-close')); }); })(closeBtns[i]);
+
+  var overlays = document.querySelectorAll('.modal-overlay');
+  for (var i2 = 0; i2 < overlays.length; i2++) (function (o) { o.addEventListener('click', function (e) { if (e.target === o) o.classList.remove('show'); }); })(overlays[i2]);
+
+  var switchLinks = document.querySelectorAll('[data-switch]');
+  for (var i3 = 0; i3 < switchLinks.length; i3++) (function (l) { l.addEventListener('click', function () { closeModal('loginModal'); closeModal('registerModal'); openModal(l.getAttribute('data-switch') === 'register' ? 'registerModal' : 'loginModal'); }); })(switchLinks[i3]);
+
+  var loginBtn = $('loginBtn'), registerBtn = $('registerBtn');
+  if (loginBtn) loginBtn.addEventListener('click', function () { openModal('loginModal'); });
+  if (registerBtn) registerBtn.addEventListener('click', function () { openModal('registerModal'); });
+
+  function updateAuthUI() {
+    try {
+      var s = getSession();
+      var ab = $('authButtons'), ub = $('userButtons'), un = $('userName'), anl = $('adminNavLink'), as = $('admin');
+      var rank = getCurrentRank();
+      if (s) {
+        if (ab) ab.style.display = 'none';
+        if (ub) ub.style.display = 'flex';
+        if (un) un.textContent = s.login + (rank > 0 ? ' (' + RANK_NAMES[rank] + ')' : '');
+        if (rank > 0) { if (anl) anl.style.display = 'inline-block'; }
+        else { if (anl) anl.style.display = 'none'; if (as) as.classList.remove('show'); }
+      } else {
+        if (ab) ab.style.display = 'flex';
+        if (ub) ub.style.display = 'none';
+        if (anl) anl.style.display = 'none';
+        if (as) as.classList.remove('show');
+      }
+    } catch (e) { console.error('[NightRP] updateAuthUI', e); }
+  }
+
+  function handleRegister(e) {
+    if (e) e.preventDefault();
+    var err = $('registerError'); hideErr(err);
+
+    var login = ($('regUser') ? $('regUser').value : '').trim();
+    var email = ($('regEmail') ? $('regEmail').value : '').trim();
+    var pass = $('regPass') ? $('regPass').value : '';
+    var pass2 = $('regPass2') ? $('regPass2').value : '';
+
+    if (login.length < 3) return showErr(err, 'Логин минимум 3 символа');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return showErr(err, 'Некорректный email');
+    if (pass.length < 4) return showErr(err, 'Пароль минимум 4 символа');
+    if (pass !== pass2) return showErr(err, 'Пароли не совпадают');
+
+    var users = getUsers();
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].login.toLowerCase() === login.toLowerCase()) return showErr(err, 'Логин уже занят');
+      if (users[i].email.toLowerCase() === email.toLowerCase()) return showErr(err, 'Email уже используется');
+    }
+
+    users.push({ id: Date.now(), login: login, email: email, pass: pass, isAdmin: false, rank: RANK.NONE, date: new Date().toISOString() });
+    saveUsers(users);
+    setSession({ login: login });
+    closeModal('registerModal');
+    if ($('registerForm')) $('registerForm').reset();
+    updateAuthUI(); renderAdmin();
+  }
+  var registerForm = $('registerForm');
+  if (registerForm) registerForm.addEventListener('submit', handleRegister);
+  var registerSubmitBtn = $('registerSubmitBtn');
+  if (registerSubmitBtn) registerSubmitBtn.addEventListener('click', function (e) { e.preventDefault(); handleRegister(); });
+
+  function handleLogin(e) {
+    if (e) e.preventDefault();
+    var err = $('loginError'); hideErr(err);
+
+    var login = ($('loginUser') ? $('loginUser').value : '').trim();
+    var pass = $('loginPass') ? $('loginPass').value : '';
+
+    var users = getUsers(), user = null;
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].login.toLowerCase() === login.toLowerCase() && users[i].pass === pass) { user = users[i]; break; }
+    }
+    if (!user) return showErr(err, 'Неверный логин или пароль');
+
+    setSession({ login: user.login });
+    closeModal('loginModal');
+    if ($('loginForm')) $('loginForm').reset();
+    updateAuthUI(); renderAdmin();
+  }
+  var loginForm = $('loginForm');
+  if (loginForm) loginForm.addEventListener('submit', handleLogin);
+  var loginSubmitBtn = $('loginSubmitBtn');
+  if (loginSubmitBtn) loginSubmitBtn.addEventListener('click', function (e) { e.preventDefault(); handleLogin(); });
+
+  var logoutBtn = $('logoutBtn');
+  if (logoutBtn) logoutBtn.addEventListener('click', function () { clearSession(); updateAuthUI(); });
+
+  function renderReviews() {
+    try {
+      var list = $('reviewsList'); if (!list) return;
+      var reviews = getReviews().slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+      if (!reviews.length) { list.innerHTML = '<div class="review-empty">Пока нет отзывов. Станьте первым!</div>'; return; }
+      var html = '';
+      for (var i = 0; i < reviews.length; i++) {
+        var r = reviews[i];
+        html += '<div class="review-card"><div class="review-head"><span class="review-author">' + escapeHtml(r.author) + '</span><span class="review-date">' + formatDate(r.date) + '</span></div><div class="review-text">' + escapeHtml(r.text) + '</div></div>';
+      }
+      list.innerHTML = html;
+    } catch (e) { console.error('[NightRP] renderReviews', e); }
+  }
+
+  function handleReview(e) {
+    if (e) e.preventDefault();
+    var name = ($('reviewName') ? $('reviewName').value : '').trim();
+    var text = ($('reviewText') ? $('reviewText').value : '').trim();
+
+    var rfName = $('rf-name'), rfText = $('rf-text');
+    if (rfName) rfName.classList.toggle('invalid', name.length < 2);
+    if (rfText) rfText.classList.toggle('invalid', text.length < 10);
+    if (name.length < 2 || text.length < 10) return;
+
+    var reviews = getReviews();
+    reviews.push({ id: Date.now(), author: name, text: text, date: new Date().toISOString() });
+    saveReviews(reviews);
+
+    var form = $('reviewForm'); if (form) form.reset();
+    if (rfName) rfName.classList.remove('invalid');
+    if (rfText) rfText.classList.remove('invalid');
+    var ok = $('reviewSuccess'); if (ok) { ok.classList.add('show'); setTimeout(function () { ok.classList.remove('show'); }, 4000); }
+    renderReviews(); renderAdmin();
+  }
+  var reviewForm = $('reviewForm');
+  if (reviewForm) reviewForm.addEventListener('submit', handleReview);
+  var reviewSubmitBtn = $('reviewSubmitBtn');
+  if (reviewSubmitBtn) reviewSubmitBtn.addEventListener('click', function (e) { e.preventDefault(); handleReview(); });
+
+  var adminNavLink = $('adminNavLink'), adminSection = $('admin');
+  if (adminNavLink) adminNavLink.addEventListener('click', function (e) {
+    if (getCurrentRank() === RANK.NONE) return;
+    e.preventDefault();
+    if (adminSection) { adminSection.classList.add('show'); adminSection.scrollIntoView({ behavior: 'smooth' }); }
+    renderAdmin();
+  });
+
+  var adminTabs = document.querySelectorAll('.admin-tab');
+  for (var t = 0; t < adminTabs.length; t++) (function (tab) {
+    tab.addEventListener('click', function () {
+      var allT = document.querySelectorAll('.admin-tab'); for (var a = 0; a < allT.length; a++) allT[a].classList.remove('active');
+      var allP = document.querySelectorAll('.admin-panel'); for (var p = 0; p < allP.length; p++) allP[p].classList.remove('active');
+      tab.classList.add('active');
+      var panel = $('panel-' + tab.getAttribute('data-tab')); if (panel) panel.classList.add('active');
+    });
+  })(adminTabs[t]);
+
+  var rankTargetId = null;
+  function openRankModal(userId, login, myRank, currentRank) {
+    rankTargetId = userId;
+    var sub = $('rankModalSub');
+    if (sub) sub.textContent = 'Пользователь: ' + login + (currentRank > 0 ? ' (сейчас: ' + RANK_NAMES[currentRank] + ')' : '');
+    var select = $('rankSelect');
+    if (!select) return;
+    var opts = '';
+    if (myRank === RANK.CHIEF) {
+      opts += '<option value="1">Администратор (1)</option>';
+      opts += '<option value="2">Старший администратор (2)</option>';
+      opts += '<option value="3">Главный администратор (3)</option>';
+    } else if (myRank === RANK.SENIOR) {
+      opts += '<option value="1">Администратор (1)</option>';
+    }
+    select.innerHTML = opts;
+    for (var i = 0; i < select.options.length; i++) {
+      if (Number(select.options[i].value) === currentRank) { select.selectedIndex = i; break; }
+    }
+    openModal('rankModal');
+  }
+  var rankConfirmBtn = $('rankConfirmBtn');
+  if (rankConfirmBtn) rankConfirmBtn.addEventListener('click', function () {
+    var myRank = getCurrentRank();
+    var select = $('rankSelect');
+    var targetRank = select ? Number(select.value) : 0;
+    if (!canAssign(myRank, targetRank)) { closeModal('rankModal'); return; }
+
+    var users = getUsers();
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].id === rankTargetId) {
+        if (users[i].login === ADMIN_LOGIN) return;
+        users[i].rank = targetRank;
+        users[i].isAdmin = targetRank > 0;
+        break;
+      }
+    }
+    saveUsers(users);
+    closeModal('rankModal');
+    renderAdmin();
+    updateAuthUI();
+  });
+
+  function rankBadge(rank) {
+    if (rank === RANK.CHIEF) return '<span class="rank-badge rank-3">ГЛАВНЫЙ АДМИН</span>';
+    if (rank === RANK.SENIOR) return '<span class="rank-badge rank-2">СТ. АДМИН</span>';
+    if (rank === RANK.ADMIN) return '<span class="rank-badge rank-1">АДМИНИСТРАТОР</span>';
+    return '';
+  }
+
+  function renderAdmin() {
+    try {
+      var me = getCurrentUser();
+      var myRank = getCurrentRank();
+      var myLogin = me ? me.login : null;
+
+      var hint = $('adminHint');
+      if (hint) {
+        hint.textContent = 'Ваш ранг: ' + RANK_NAMES[myRank] + ' | ' +
+          (myRank === RANK.CHIEF ? 'можете всё (кроме владельца)' :
+           myRank === RANK.SENIOR ? 'назначаете/снимаете только Администраторов, удаляете отзывы' :
+           myRank === RANK.ADMIN ? 'можете только удалять отзывы' : 'нет прав');
+      }
+
+      var info = $('storageInfo');
+      if (info) {
+        var us = getUsers(), rv = getReviews();
+        info.textContent = 'База: ' + us.length + ' аккаунтов, ' + rv.length + ' отзывов | ' +
+          'IDB: ' + (idb ? 'активен' : 'недоступен') + ' | localStorage: ' + (lsGet(LS_USERS) ? 'есть данные' : 'пусто');
+      }
+
+      var usersTableBody = $('usersTableBody');
+      if (usersTableBody) {
+        var users = getUsers().sort(function (a, b) {
+          var ra = (a.login === ADMIN_LOGIN) ? 999 : (typeof a.rank === 'number' ? a.rank : 0);
+          var rb = (b.login === ADMIN_LOGIN) ? 999 : (typeof b.rank === 'number' ? b.rank : 0);
+          return rb - ra || b.id - a.id;
+        });
+        if (!users.length) {
+          usersTableBody.innerHTML = '<tr><td colspan="5" class="admin-empty">Нет пользователей</td></tr>';
+        } else {
+          var h = '';
+          for (var i = 0; i < users.length; i++) {
+            var u = users[i];
+            var isOwner = (u.login === ADMIN_LOGIN);
+            var uRank = isOwner ? RANK.CHIEF : (typeof u.rank === 'number' ? u.rank : (u.isAdmin ? RANK.ADMIN : RANK.NONE));
+            var isMe = (u.login === myLogin);
+
+            var badges = rankBadge(uRank);
+            if (isOwner) badges += '<span class="badge-owner">ВЛАДЕЛЕЦ</span>';
+            if (isMe) badges += '<span class="badge-you">ВЫ</span>';
+
+            var actions = '';
+            if (isMe) {
+              actions = '<span style="color:var(--muted);font-size:12px;">это вы</span>';
+            } else if (isOwner) {
+              actions = '<span style="color:var(--muted);font-size:12px;">нельзя изменить</span>';
+            } else {
+              var showPromote = false;
+              if (myRank === RANK.CHIEF) showPromote = true;
+              else if (myRank === RANK.SENIOR && uRank === RANK.NONE) showPromote = true;
+              var showRevoke = canRevoke(myRank, uRank);
+
+              if (showPromote) actions += '<button class="btn btn-violet btn-sm" data-action="assign-rank" data-id="' + u.id + '" type="button">Назначить ранг</button> ';
+              if (showRevoke) actions += '<button class="btn btn-warn btn-sm" data-action="revoke" data-id="' + u.id + '" type="button">Снять админку</button> ';
+              if (canDeleteUser(myRank)) actions += '<button class="btn btn-danger btn-sm" data-action="delete-user" data-id="' + u.id + '" type="button">Удалить</button>';
+              if (!actions) actions = '<span style="color:var(--muted);font-size:12px;">нет прав</span>';
+            }
+
+            h += '<tr>' +
+              '<td>' + u.id + '</td>' +
+              '<td>' + escapeHtml(u.login) + badges + '</td>' +
+              '<td>' + escapeHtml(u.email) + '</td>' +
+              '<td>' + formatDate(u.date) + '</td>' +
+              '<td><div class="admin-actions">' + actions + '</div></td>' +
+              '</tr>';
+          }
+          usersTableBody.innerHTML = h;
+        }
+      }
+
+      var reviewsTableBody = $('reviewsTableBody');
+      if (reviewsTableBody) {
+        var reviews = getReviews().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+        if (!reviews.length) {
+          reviewsTableBody.innerHTML = '<tr><td colspan="4" class="admin-empty">Нет отзывов</td></tr>';
+        } else {
+          var rh = '';
+          for (var q = 0; q < reviews.length; q++) {
+            var rv2 = reviews[q], short = escapeHtml(rv2.text);
+            if (rv2.text.length > 80) short = short.slice(0, 80) + '…';
+            var canDel = canDeleteReview(myRank);
+            rh += '<tr>' +
+              '<td>' + escapeHtml(rv2.author) + '</td>' +
+              '<td>' + short + '</td>' +
+              '<td>' + formatDate(rv2.date) + '</td>' +
+              '<td>' + (canDel ? '<button class="btn btn-danger btn-sm" data-action="delete-review" data-id="' + rv2.id + '" type="button">Удалить</button>' : '<span style="color:var(--muted);font-size:12px;">нет прав</span>') + '</td>' +
+              '</tr>';
+          }
+          reviewsTableBody.innerHTML = rh;
+        }
+      }
+    } catch (e) { console.error('[NightRP] renderAdmin', e); }
+  }
+
+  function handleAdminClick(e) {
+    var target = e.target;
+    if (!target || !target.getAttribute) return;
+    var action = target.getAttribute('data-action');
+    if (!action) return;
+
+    var myRank = getCurrentRank();
+    if (myRank === RANK.NONE) return;
+
+    var id = Number(target.getAttribute('data-id'));
+    var users = getUsers();
+    var targetUser = null;
+    for (var i = 0; i < users.length; i++) if (users[i].id === id) { targetUser = users[i]; break; }
+
+    if (action === 'delete-user') {
+      if (!canDeleteUser(myRank)) return;
+      if (!targetUser) return;
+      if (targetUser.login === ADMIN_LOGIN) return;
+      askConfirm('Удалить пользователя?', 'Аккаунт «' + targetUser.login + '» будет удалён.', function () {
+        saveUsers(getUsers().filter(function (x) { return x.id !== id; }));
+        var me = getCurrentUser();
+        if (!me) { clearSession(); updateAuthUI(); }
+        renderAdmin();
+      });
+    }
+    else if (action === 'delete-review') {
+      if (!canDeleteReview(myRank)) return;
+      askConfirm('Удалить отзыв?', 'Отзыв будет удалён из списка.', function () {
+        saveReviews(getReviews().filter(function (x) { return x.id !== id; }));
+        renderAdmin(); renderReviews();
+      });
+    }
+    else if (action === 'assign-rank') {
+      if (!targetUser) return;
+      var tRank = (targetUser.login === ADMIN_LOGIN) ? RANK.CHIEF : (typeof targetUser.rank === 'number' ? targetUser.rank : (targetUser.isAdmin ? RANK.ADMIN : RANK.NONE));
+      if (targetUser.login === ADMIN_LOGIN) return;
+      if (myRank === RANK.SENIOR && tRank !== RANK.NONE) return;
+      if (myRank === RANK.ADMIN) return;
+      openRankModal(targetUser.id, targetUser.login, myRank, tRank);
+    }
+    else if (action === 'revoke') {
+      if (!targetUser) return;
+      var tRank2 = (targetUser.login === ADMIN_LOGIN) ? RANK.CHIEF : (typeof targetUser.rank === 'number' ? targetUser.rank : (targetUser.isAdmin ? RANK.ADMIN : RANK.NONE));
+      if (targetUser.login === ADMIN_LOGIN) return;
+      if (!canRevoke(myRank, tRank2)) return;
+      askConfirm('Снять админку?', 'Пользователь «' + targetUser.login + '» станет обычным игроком.', function () {
+        var us = getUsers();
+        for (var k = 0; k < us.length; k++) {
+          if (us[k].id === id) {
+            if (us[k].login === ADMIN_LOGIN) return;
+            us[k].rank = RANK.NONE;
+            us[k].isAdmin = false;
+            break;
+          }
+        }
+        saveUsers(us);
+        renderAdmin();
+        updateAuthUI();
+      });
+    }
+  }
+  document.addEventListener('click', handleAdminClick);
+
+  function buildBackupJSON() {
+    var data = { version: 2, exportedAt: new Date().toISOString(), users: getUsers(), reviews: getReviews() };
+    return JSON.stringify(data, null, 2);
+  }
+
+  function showExportModal(json, filename, msg) {
+    var area = $('exportArea');
+    var sub = $('exportSub');
+    if (sub) sub.textContent = msg || ('Скопируй JSON и сохрани в файл ' + filename);
+    if (area) { area.value = json; }
+    openModal('exportModal');
+  }
+
+  function downloadBackup() {
+    var json = buildBackupJSON();
+    var filename = 'nightrp_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+    console.log('[NightRP] export start, size:', json.length);
+
+    try {
+      var blob = new Blob([json], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+      console.log('[NightRP] export: blob method triggered');
+      showExportModal(json, filename, 'Если файл не скачался автоматически — скопируй JSON ниже и сохрани вручную.');
+      return;
+    } catch (e) { console.warn('[NightRP] blob method failed', e); }
+
+    try {
+      var dataUrl = 'data:application/json;charset=utf-8,' + encodeURIComponent(json);
+      var a2 = document.createElement('a');
+      a2.href = dataUrl;
+      a2.download = filename;
+      a2.style.display = 'none';
+      document.body.appendChild(a2);
+      a2.click();
+      document.body.removeChild(a2);
+      console.log('[NightRP] export: dataURL method triggered');
+      showExportModal(json, filename, 'Если файл не скачался автоматически — скопируй JSON ниже и сохрани вручную.');
+      return;
+    } catch (e2) { console.warn('[NightRP] dataURL method failed', e2); }
+
+    showExportModal(json, filename, 'Скачивание заблокировано браузером. Скопируй JSON и сохрани в файл вручную.');
+  }
+
+  var exportBtn = $('exportBtn');
+  if (exportBtn) exportBtn.addEventListener('click', downloadBackup);
+
+  var exportCopyBtn = $('exportCopyBtn');
+  if (exportCopyBtn) exportCopyBtn.addEventListener('click', function () {
+    var area = $('exportArea');
+    if (!area) return;
+    area.focus();
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    if (!ok && navigator.clipboard) {
+      navigator.clipboard.writeText(area.value).then(function () {
+        exportCopyBtn.textContent = '✅ Скопировано';
+        setTimeout(function () { exportCopyBtn.textContent = '📋 Скопировать'; }, 2000);
+      }).catch(function () {});
+    } else if (ok) {
+      exportCopyBtn.textContent = '✅ Скопировано';
+      setTimeout(function () { exportCopyBtn.textContent = '📋 Скопировать'; }, 2000);
+    }
+  });
+
+  var exportDownloadAgainBtn = $('exportDownloadAgainBtn');
+  if (exportDownloadAgainBtn) exportDownloadAgainBtn.addEventListener('click', function () {
+    var json = $('exportArea') ? $('exportArea').value : '';
+    if (!json) return;
+    var filename = 'nightrp_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+    try {
+      var blob = new Blob([json], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+    } catch (e) {
+      try {
+        var a2 = document.createElement('a');
+        a2.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(json);
+        a2.download = filename;
+        document.body.appendChild(a2); a2.click(); document.body.removeChild(a2);
+      } catch (e2) {}
+    }
+  });
+
+  var importBtn = $('importBtn');
+  if (importBtn) importBtn.addEventListener('click', function () {
+    hideErr($('importError'));
+    if ($('importArea')) $('importArea').value = '';
+    openModal('importModal');
+  });
+
+  var importConfirmBtn = $('importConfirmBtn');
+  if (importConfirmBtn) importConfirmBtn.addEventListener('click', function () {
+    var err = $('importError'); hideErr(err);
+    var raw = $('importArea') ? $('importArea').value : '';
+    if (!raw.trim()) return showErr(err, 'Вставьте JSON');
+    var data;
+    try { data = JSON.parse(raw); } catch (e) { return showErr(err, 'Некорректный JSON'); }
+    if (!data || !Array.isArray(data.users) || !Array.isArray(data.reviews)) return showErr(err, 'Ожидается { users: [...], reviews: [...] }');
+    for (var i = 0; i < data.users.length; i++) {
+      var u = data.users[i];
+      if (!u || typeof u.login !== 'string' || typeof u.pass !== 'string') return showErr(err, 'Некорректная запись пользователя #' + i);
+    }
+    saveUsers(data.users);
+    saveReviews(data.reviews);
+    ensureAdmin();
+    closeModal('importModal');
+    updateAuthUI();
+    renderAdmin();
+    renderReviews();
+    console.log('[NightRP] imported', data.users.length, 'users,', data.reviews.length, 'reviews');
+  });
+
+  try {
+    var header = $('header'), burger = $('burger'), nav = $('nav');
+    if (header) window.addEventListener('scroll', function () { header.classList.toggle('scrolled', window.scrollY > 20); });
+    if (burger && nav) burger.addEventListener('click', function () { burger.classList.toggle('open'); nav.classList.toggle('open'); });
+    var anchors = document.querySelectorAll('a[href^="#"]');
+    for (var n = 0; n < anchors.length; n++) (function (link) {
+      link.addEventListener('click', function (ev) {
+        var href = link.getAttribute('href');
+        if (!href || href.length < 2) return;
+        var target = $(href.slice(1));
+        if (!target) return;
+        ev.preventDefault();
+        var y = target.getBoundingClientRect().top + window.pageYOffset - 74;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+        if (burger) burger.classList.remove('open');
+        if (nav) nav.classList.remove('open');
+      });
+    })(anchors[n]);
+  } catch (e) { console.error('[NightRP] header setup', e); }
+
+  try {
+    var revealEls = document.querySelectorAll('.reveal');
+    if (window.IntersectionObserver) {
+      var io = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) if (entries[i].isIntersecting) { entries[i].target.classList.add('visible'); io.unobserve(entries[i].target); }
+      }, { threshold: 0.15 });
+      for (var m = 0; m < revealEls.length; m++) io.observe(revealEls[m]);
+    } else {
+      for (var m2 = 0; m2 < revealEls.length; m2++) revealEls[m2].classList.add('visible');
+    }
+  } catch (e) { console.error('[NightRP] reveal', e); }
+
+  openIDB().then(function () {
+    hydrateFromIDB(function () {
+      ensureAdmin();
+      updateAuthUI();
+      renderReviews();
+      renderAdmin();
+      console.log('[NightRP] ready');
+    });
+  });
+})();
+</script>
+</body>
+</html>
