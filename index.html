@@ -3162,3 +3162,86 @@ renderAll();
 </script>
 </body>
 </html>
+<script>
+(function () {
+  'use strict';
+
+  function addMatchFields() {
+    const type = document.getElementById('event-type');
+    if (!type || document.getElementById('match-extra-fields')) return;
+
+    const anchor = document.getElementById('event-desc');
+    if (!anchor) return;
+
+    const panel = document.createElement('div');
+    panel.id = 'match-extra-fields';
+    panel.style.cssText = 'display:none;margin-top:15px;padding:15px;border:1px solid #888;border-radius:10px';
+
+    panel.innerHTML = `
+      <h3>⚽ Статистика матча</h3>
+
+      <label>Команда-соперник</label>
+      <input id="match-opponent" class="form-input" placeholder="Название команды">
+
+      <label>Наш счёт</label>
+      <input id="match-score-us" class="form-input" type="number" min="0" value="0">
+
+      <label>Счёт соперника</label>
+      <input id="match-score-them" class="form-input" type="number" min="0" value="0">
+
+      <label>Продолжительность (минуты)</label>
+      <input id="match-duration" class="form-input" type="number" placeholder="90">
+
+      <label>Место проведения</label>
+      <input id="match-location" class="form-input" placeholder="Стадион">
+
+      <h4>⚽ Голы</h4>
+      <div id="match-goals"></div>
+      <button type="button" id="add-goal">+ Добавить гол</button>
+
+      <h4>🟨 Жёлтые карточки</h4>
+      <div id="match-yellow"></div>
+      <button type="button" id="add-yellow">+ Добавить карточку</button>
+
+      <h4>🟥 Красные карточки</h4>
+      <div id="match-red"></div>
+      <button type="button" id="add-red">+ Добавить карточку</button>
+
+      <label>Заметки</label>
+      <textarea id="match-notes" class="form-input"></textarea>
+    `;
+
+    anchor.closest('.form-group').after(panel);
+
+    function update() {
+      panel.style.display = type.value === 'match' ? 'block' : 'none';
+    }
+
+    type.addEventListener('change', update);
+    update();
+
+    function addRow(container, assist) {
+      const row = document.createElement('div');
+      row.style.margin = '8px 0';
+      row.innerHTML = `
+        <input class="form-input" placeholder="Игрок" style="width:35%">
+        <input class="form-input" type="number" min="1" max="150" placeholder="Минута" style="width:25%">
+        ${assist ? '<input class="form-input" placeholder="Голевая передача" style="width:30%">' : ''}
+        <button type="button">✕</button>
+      `;
+      row.querySelector('button').onclick = () => row.remove();
+      document.getElementById(container).appendChild(row);
+    }
+
+    document.getElementById('add-goal').onclick = () => addRow('match-goals', true);
+    document.getElementById('add-yellow').onclick = () => addRow('match-yellow', false);
+    document.getElementById('add-red').onclick = () => addRow('match-red', false);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', addMatchFields);
+  } else {
+    addMatchFields();
+  }
+})();
+</script>
